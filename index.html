@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Gift Box — Secret Password Unlock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts matching the romantic escape-room aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebratory paper & confetti bursts -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js for gentle chimes & celebratory melodies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* Design Tokens & Romantic Palette */
+        :root {
+            --bg-cream: #FFF8F6;
+            --blush-light: #FCE7EB;
+            --blush-medium: #F4C2CC;
+            --rose-primary: #D94E67;
+            --rose-dark: #B03048;
+            --plum-text: #4A192C;
+            --gold-accent: #D4AF37;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #FFFDFB 0%, #FCE7EB 48%, #F7D1DA 100%);
+            color: var(--plum-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        h1, h2, h3, .font-serif-romantic {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-letter {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Floating Hearts & Twinkling Golden Bokeh Background */
+        .floating-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-particle {
+            position: absolute;
+            bottom: -50px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        .bokeh-star {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(255, 245, 214, 0.95) 0%, rgba(212, 175, 55, 0.35) 60%, transparent 100%);
+            animation: twinklePulse ease-in-out infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.45;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes twinklePulse {
+            0%, 100% {
+                transform: scale(0.75);
+                opacity: 0.25;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.85;
+            }
+        }
+
+        /* Glassmorphic Card & Gold Shimmer Border */
+        .romantic-card {
+            background: rgba(255, 255, 255, 0.91);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 26px 60px -14px rgba(74, 25, 44, 0.16), 0 0 0 1px rgba(212, 175, 55, 0.3);
+        }
+
+        .gold-trim-card {
+            background: linear-gradient(#FFFDFB, #FFF8F6) padding-box,
+                        linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #C59B27 100%) border-box;
+            border: 3px solid transparent;
+        }
+
+        /* Shake & Pop Animations */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-0.8deg); }
+            40%, 80% { transform: translateX(8px) rotate(0.8deg); }
+        }
+
+        .animate-shake {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Enlarged Birthday Gift Box 3D-Inspired Stage */
+        .gift-stage {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 245px;
+            margin: 0 auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            perspective: 1200px;
+        }
+
+        @media (min-width: 640px) {
+            .gift-stage {
+                height: 265px;
+            }
+        }
+
+        .gift-glow-aura {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.48) 0%, rgba(217, 78, 103, 0.2) 52%, transparent 72%);
+            bottom: 24px;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .unlocked .gift-glow-aura {
+            opacity: 1;
+            transform: scale(1.36);
+        }
+
+        /* Enlarged Picture Card Emerging Out of the Gift Box */
+        .picture-pop-wrapper {
+            position: absolute;
+            bottom: 36px;
+            width: 285px;
+            z-index: 5;
+            opacity: 0;
+            transform: translateY(72px) scale(0.62) rotate(-3deg);
+            pointer-events: none;
+            transition:
+                opacity 0.55s ease 0.25s,
+                transform 0.95s cubic-bezier(0.18, 1.25, 0.36, 1) 0.25s;
+        }
+
+        @media (min-width: 640px) {
+            .picture-pop-wrapper {
+                width: 315px;
+            }
+        }
+
+        .unlocked .picture-pop-wrapper {
+            opacity: 1;
+            transform: translateY(-74px) scale(1) rotate(0deg);
+            pointer-events: auto;
+        }
+
+        .paper-flutter-card {
+            transform-origin: center bottom;
+            animation: none;
+        }
+
+        .unlocked .paper-flutter-card {
+            animation: paperSwayFlutter 4.2s ease-in-out 1.15s infinite;
+        }
+
+        @keyframes paperSwayFlutter {
+            0%, 100% {
+                transform: translateY(0px) rotate(-1.6deg) skewX(0.4deg);
+            }
+            25% {
+                transform: translateY(-6px) rotate(1.8deg) skewX(-0.6deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(-1.2deg) skewX(0.5deg);
+            }
+            75% {
+                transform: translateY(-4px) rotate(1.5deg) skewX(-0.4deg);
+            }
+        }
+
+        /* Enlarged Gift Box Base */
+        .gift-box-base {
+            position: relative;
+            width: 270px;
+            height: 165px;
+            border-radius: 0 0 24px 24px;
+            background: linear-gradient(155deg, #E35A73 0%, #C83B55 55%, #9E243B 100%);
+            border: 2.5px solid rgba(212, 175, 55, 0.68);
+            box-shadow: 0 22px 42px rgba(74, 25, 44, 0.26), inset 0 8px 16px rgba(45, 7, 20, 0.35);
+            z-index: 6;
+            transition: transform 0.4s ease;
+        }
+
+        /* Vertical Gold/Cream Ribbon on Box Base */
+        .gift-box-base::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 38px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #C59B27 0%, #F7E7AE 50%, #C59B27 100%);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.28);
+        }
+
+        /* Dark Interior Rim Inside Open Box */
+        .gift-box-inner-rim {
+            position: absolute;
+            top: -10px;
+            left: 8px;
+            right: 8px;
+            height: 22px;
+            border-radius: 12px;
+            background: #3A0B1D;
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.65);
+            z-index: 4;
+        }
+
+        /* Enlarged Gift Box Lid */
+        .gift-box-lid {
+            position: absolute;
+            bottom: 155px;
+            width: 292px;
+            height: 54px;
+            border-radius: 16px;
+            background: linear-gradient(155deg, #EE6B82 0%, #D94E67 55%, #B03048 100%);
+            border: 2.5px solid rgba(212, 175, 55, 0.78);
+            box-shadow: 0 12px 26px rgba(74, 25, 44, 0.24);
+            z-index: 8;
+            transform-origin: left bottom;
+            transition: transform 0.85s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.65s ease 0.2s;
+        }
+
+        /* Lid Vertical Ribbon */
+        .gift-box-lid::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 40px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #C59B27 0%, #F7E7AE 50%, #C59B27 100%);
+        }
+
+        /* Enlarged Bow on Top of Lid */
+        .gift-bow {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 9;
+            transition: transform 0.5s ease, opacity 0.4s ease;
+        }
+
+        .bow-loop {
+            width: 36px;
+            height: 25px;
+            border: 4.5px solid #F3D98B;
+            background: linear-gradient(135deg, #E8C558, #C59B27);
+            border-radius: 50% 50% 10% 50%;
+            box-shadow: 0 4px 10px rgba(74, 25, 44, 0.22);
+        }
+
+        .bow-loop.right {
+            border-radius: 50% 50% 50% 10%;
+        }
+
+        .bow-knot {
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #FFF0BA, #D4AF37);
+            margin-left: -21px;
+            margin-right: -17px;
+            z-index: 2;
+            box-shadow: 0 3px 8px rgba(74, 25, 44, 0.28);
+        }
+
+        /* Lid Swings Open & Tilts Back When Unlocked */
+        .unlocked .gift-box-lid {
+            transform: translate(-38px, -84px) rotate(-38deg) scale(0.95);
+        }
+
+        /* Creased Paper Full-Page Expansion Overlay & Picture Animation */
+        .creased-reveal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(74, 25, 44, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        .creased-reveal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .creased-paper-sheet {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 28px;
+            transform-origin: center 82%;
+            transform: translateY(34vh) scale(0.18, 0.12) rotate(-8deg) skewX(6deg);
+            filter: contrast(1.06) brightness(0.96);
+            transition:
+                transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.9s ease;
+        }
+
+        .creased-reveal-overlay.active .creased-paper-sheet {
+            transform: translateY(0) scale(1, 1) rotate(0deg) skewX(0deg);
+            filter: contrast(1) brightness(1);
+        }
+
+        /* Visible Paper Crease Folds & Subtle Sheen Over the Expanded Page */
+        .paper-crease-grid {
+            position: relative;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(252, 231, 235, 0.14) 50%, rgba(212, 175, 55, 0.12) 100%),
+                repeating-linear-gradient(
+                    52deg,
+                    rgba(74, 25, 44, 0.045) 0px,
+                    rgba(255, 255, 255, 0.24) 2px,
+                    rgba(74, 25, 44, 0.05) 4px,
+                    transparent 12px,
+                    transparent 88px
+                ),
+                repeating-linear-gradient(
+                    -48deg,
+                    rgba(74, 25, 44, 0.04) 0px,
+                    rgba(255, 255, 255, 0.2) 2px,
+                    rgba(74, 25, 44, 0.045) 4px,
+                    transparent 14px,
+                    transparent 104px
+                );
+        }
+
+        .paper-crease-grid::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            background:
+                linear-gradient(90deg, transparent 32.8%, rgba(74, 25, 44, 0.08) 33%, rgba(255, 255, 255, 0.45) 33.4%, transparent 33.8%),
+                linear-gradient(90deg, transparent 66.8%, rgba(74, 25, 44, 0.08) 67%, rgba(255, 255, 255, 0.45) 67.4%, transparent 67.8%),
+                linear-gradient(180deg, transparent 49.6%, rgba(74, 25, 44, 0.08) 50%, rgba(255, 255, 255, 0.45) 50.5%, transparent 51%);
+        }
+
+        @keyframes gentleCreaseShimmer {
+            0%, 100% {
+                box-shadow: 0 28px 70px -14px rgba(74, 25, 44, 0.34), 0 0 0 1px rgba(212, 175, 55, 0.45);
+            }
+            50% {
+                box-shadow: 0 34px 82px -12px rgba(176, 48, 72, 0.32), 0 0 28px rgba(212, 175, 55, 0.35);
+            }
+        }
+
+        .creased-reveal-overlay.active .creased-paper-sheet {
+            animation: gentleCreaseShimmer 3.8s ease-in-out 1.05s infinite;
+        }
+
+        /* Lock Badge on Front of Box */
+        .lock-emblem {
+            position: relative;
+            z-index: 10;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+        }
+
+        .unlocked .lock-emblem {
+            transform: scale(0.4) translateY(10px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Drifting Paper Slips Overlay */
+        .paper-rain-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+            overflow: hidden;
+        }
+
+        .paper-slip {
+            position: absolute;
+            top: -30px;
+            border-radius: 3px;
+            opacity: 0.92;
+            animation: paperDriftDown linear forwards;
+            box-shadow: 0 2px 6px rgba(74, 25, 44, 0.12);
+        }
+
+        @keyframes paperDriftDown {
+            0% {
+                transform: translate3d(0, -24px, 0) rotate(0deg) rotateY(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: translate3d(var(--sway, 28px), 50vh, 0) rotate(190deg) rotateY(180deg);
+                opacity: 0.95;
+            }
+            100% {
+                transform: translate3d(calc(var(--sway, 28px) * -0.6), 108vh, 0) rotate(380deg) rotateY(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative selection:bg-rose-200 selection:text-rose-950">
+
+    <!-- Floating Hearts & Golden Bokeh Background -->
+    <div id="floating-bg" class="floating-bg" aria-hidden="true"></div>
+
+    <!-- Floating Paper & Confetti Slips Layer -->
+    <div id="paper-rain-layer" class="paper-rain-layer" aria-hidden="true"></div>
+
+    <!-- Top Header -->
+    <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-5 pb-2 flex items-center justify-end">
+    </header>
+
+    <!-- Main Centered Content (Enlarged Container) -->
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
+        <div class="w-full max-w-3xl">
+
+            <!-- Main Glassmorphic Card (Larger & More Spacious) -->
+            <section id="gift-card" class="romantic-card rounded-[2rem] pt-7 pb-8 px-8 sm:pt-10 sm:pb-14 sm:px-14 md:px-16 min-h-[580px] sm:min-h-[630px] flex flex-col justify-center text-center animate-pop-in relative overflow-hidden">
+                <!-- Decorative Gold Corner Accents -->
+                <div class="absolute top-4 left-4 w-9 h-9 border-t-2 border-l-2 border-[#D4AF37]/50 rounded-tl-2xl pointer-events-none"></div>
+                <div class="absolute top-4 right-4 w-9 h-9 border-t-2 border-r-2 border-[#D4AF37]/50 rounded-tr-2xl pointer-events-none"></div>
+                <div class="absolute bottom-4 left-4 w-9 h-9 border-b-2 border-l-2 border-[#D4AF37]/50 rounded-bl-2xl pointer-events-none"></div>
+                <div class="absolute bottom-4 right-4 w-9 h-9 border-b-2 border-r-2 border-[#D4AF37]/50 rounded-br-2xl pointer-events-none"></div>
+
+                <!-- Card Top Title Header -->
+                <div class="relative z-20 mb-1">
+                    <span class="inline-block text-xs sm:text-sm uppercase tracking-[0.26em] font-semibold text-[#B03048]/85 mb-1">
+                        MARIOUMTI
+                    </span>
+                    <h1 class="font-serif-romantic text-2xl sm:text-4xl font-bold text-[#4A192C] tracking-tight">
+                        NHBK BRCHA
+                    </h1>
+                    <div class="flex items-center justify-center gap-2.5 mt-2">
+                        <span class="h-[1px] w-12 sm:w-16 bg-gradient-to-r from-transparent to-[#D4AF37]"></span>
+                        <span class="text-[#D4AF37] text-xs">✦</span>
+                        <span class="h-[1px] w-12 sm:w-16 bg-gradient-to-l from-transparent to-[#D4AF37]"></span>
+                    </div>
+                </div>
+
+                <!-- Interactive Gift Box + Pop-Out Picture Stage -->
+                <div id="gift-box-container" class="gift-stage mt-2 mb-3">
+                    <!-- Warm Golden Glow Behind Popped Picture -->
+                    <div class="gift-glow-aura"></div>
+
+                    <!-- Framed Picture Card Emerging From Inside the Box -->
+                    <div id="pop-picture-wrapper" class="picture-pop-wrapper">
+                        <div class="paper-flutter-card gold-trim-card rounded-2xl p-2.5 sm:p-3 shadow-2xl bg-[#FFFDFB]">
+                            <div class="rounded-xl overflow-hidden border border-amber-200/80 bg-white aspect-[4/3] flex items-center justify-center p-1.5">
+                                <!-- Floor-Plan Treasure Map Artwork Emerging From the Gift Box -->
+                                <img
+                                    id="birthday-photo-img"
+                                    src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560'%3E%3Crect width='800' height='560' fill='%23FFFFFF'/%3E%3Cg stroke='%23000000' stroke-width='5' fill='none' stroke-linecap='square' stroke-linejoin='miter'%3E%3C!-- Outer Perimeter --%3E%3Crect x='50' y='40' width='700' height='480'/%3E%3C!-- Top Horizontal Wall --%3E%3Cline x1='50' y1='185' x2='365' y2='185'/%3E%3Cline x1='410' y1='185' x2='445' y2='185'/%3E%3Cline x1='490' y1='185' x2='750' y2='185'/%3E%3C!-- Top Vertical Partition --%3E%3Cline x1='438' y1='40' x2='438' y2='185'/%3E%3C!-- Left Rooms Partitions --%3E%3Cline x1='222' y1='185' x2='222' y2='210'/%3E%3Cline x1='222' y1='255' x2='222' y2='425'/%3E%3Cline x1='222' y1='475' x2='222' y2='520'/%3E%3Cline x1='50' y1='390' x2='222' y2='390'/%3E%3C!-- Bottom-Center Enclosed Room --%3E%3Cpolyline points='222,272 380,272 380,520'/%3E%3C!-- Center-Right Vertical Wall With Lower Return --%3E%3Cpolyline points='502,185 502,390 562,390'/%3E%3C!-- Far-Right Vertical Wall With Doorway --%3E%3Cline x1='672' y1='185' x2='672' y2='320'/%3E%3Cline x1='672' y1='372' x2='672' y2='520'/%3E%3C!-- Bottom Threshold Tick --%3E%3Cline x1='502' y1='514' x2='502' y2='520'/%3E%3C/g%3E%3C!-- Dashed Treasure Path --%3E%3Cpath d='M 530 296 L 568 296 Q 594 296 594 322 L 594 452 Q 594 478 568 478 L 436 478 L 436 270 Q 436 244 410 244 Q 388 244 388 220 L 388 86' fill='none' stroke='%23000000' stroke-width='4.5' stroke-dasharray='11 8' stroke-linecap='round'/%3E%3C!-- Starting Red Circle --%3E%3Ccircle cx='530' cy='268' r='17' fill='%23FF3131'/%3E%3C!-- Destination Green Box with White Heart --%3E%3Crect x='367' y='50' width='52' height='32' fill='%2300B050'/%3E%3Cpath d='M 393 74 C 393 74 383 67 383 61.5 C 383 58.2 385.6 56 388.5 56 C 390.5 56 392.2 57.1 393 58.8 C 393.8 57.1 395.5 56 397.5 56 C 400.4 56 403 58.2 403 61.5 C 403 67 393 74 393 74 Z' fill='%23FFFFFF'/%3E%3C/svg%3E"
+                                    alt="Secret floor-plan map"
+                                    class="w-full h-full object-contain"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Lid with Gold Bow -->
+                    <div id="gift-box-lid" class="gift-box-lid">
+                        <div class="gift-bow">
+                            <div class="bow-loop"></div>
+                            <div class="bow-knot"></div>
+                            <div class="bow-loop right"></div>
+                        </div>
+                    </div>
+
+                    <!-- Box Base with Interior Rim & Center Lock Emblem -->
+                    <div class="gift-box-base flex items-center justify-center">
+                        <div class="gift-box-inner-rim"></div>
+                        <div id="lock-emblem" class="lock-emblem relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFFDF9] border-2 border-[#D4AF37] shadow-lg flex items-center justify-center text-2xl sm:text-3xl">
+                            🔒
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOCKED STATE: Password Entry Form Snug Beneath the Box -->
+                <div id="password-panel" class="relative z-20 w-full max-w-md mx-auto mt-1">
+                    <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="space-y-2.5">
+                        <input
+                            id="password-input"
+                            type="text"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            spellcheck="false"
+                            aria-label="Password"
+                            placeholder="the password"
+                            oninput="handlePasswordUppercaseInput(this)"
+                            class="w-full px-5 py-4 rounded-2xl bg-white border-2 border-rose-200 focus:border-[#D94E67] focus:ring-4 focus:ring-rose-100 outline-none text-center font-mono-code text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#4A192C] uppercase placeholder:normal-case placeholder:tracking-normal placeholder:font-medium placeholder:text-rose-300/90 transition-all shadow-sm"
+                        />
+
+                        <button
+                            type="submit"
+                            aria-label="Unlock"
+                            class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-[#D94E67] to-[#B03048] hover:from-[#C43E57] hover:to-[#962439] text-white font-bold text-lg sm:text-xl tracking-wide shadow-lg shadow-rose-300/60 transform transition hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2"
+                        >
+                            <span>OPEN THE BOX</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- UNLOCKED STATE: Minimal Action Buttons -->
+                <div id="unlocked-controls" class="hidden max-w-md mx-auto mt-1 animate-pop-in">
+                    <div class="flex items-center justify-center gap-3">
+                        <button
+                            type="button"
+                            onclick="replayBoxOpening()"
+                            aria-label="Unfold Picture"
+                            class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#D94E67] to-[#B03048] hover:from-[#C43E57] hover:to-[#962439] text-white font-semibold text-base shadow-md transition flex items-center justify-center"
+                        >
+                            <span>📄</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="lockBoxAgain()"
+                            aria-label="Lock"
+                            class="px-5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#8A4A60] font-semibold text-base border border-rose-200 transition flex items-center justify-center"
+                        >
+                            <span>🔒</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Full-Page Creased Paper Birthday Picture Reveal Overlay -->
+    <div id="creased-reveal-overlay" class="creased-reveal-overlay" role="dialog" aria-modal="true">
+        <div id="creased-paper-sheet" class="creased-paper-sheet romantic-card paper-crease-grid p-4 sm:p-8">
+            <div class="border-2 border-[#D4AF37]/60 rounded-3xl p-4 sm:p-7 bg-[#FFFDFB]/85 relative">
+                <div class="flex items-center justify-end gap-2 mb-4">
+                    <button
+                        type="button"
+                        onclick="closeFullPageCreasedReveal()"
+                        aria-label="Close"
+                        class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D94E67] to-[#B03048] hover:from-[#C43E57] hover:to-[#962439] text-white font-semibold text-xs shadow-sm transition flex items-center justify-center"
+                    >
+                        <span>✕</span>
+                    </button>
+                </div>
+
+                <div class="rounded-2xl overflow-hidden border-2 border-[#D4AF37]/50 bg-white shadow-inner max-h-[72vh] flex items-center justify-center p-2 sm:p-4">
+                    <img
+                        id="fullpage-birthday-photo-img"
+                        src=""
+                        alt="Secret floor-plan map"
+                        class="w-full max-h-[72vh] object-contain"
+                    />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURATION & STATE
+         */
+        const SECRET_PASSWORD = "MORVE<3";
+        let soundEnabled = true;
+        let synth = null;
+        let isUnlocked = false;
+        let paperRainTimer = null;
+
+        /**
+         * INITIALIZE FLOATING BACKGROUND PARTICLES & GOLDEN BOKEH
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            createFloatingBackground();
+        });
+
+        function createFloatingBackground() {
+            const container = document.getElementById('floating-bg');
+            if (!container) return;
+
+            const symbols = ['❤️', '✨', '💕', '🌸', '💖', '🎁'];
+            for (let i = 0; i < 18; i++) {
+                const span = document.createElement('span');
+                span.className = 'floating-particle';
+                span.textContent = symbols[i % symbols.length];
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.fontSize = `${14 + Math.random() * 15}px`;
+                span.style.animationDuration = `${11 + Math.random() * 12}s`;
+                span.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(span);
+            }
+
+            for (let j = 0; j < 20; j++) {
+                const star = document.createElement('div');
+                star.className = 'bokeh-star';
+                const size = 6 + Math.random() * 14;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.animationDuration = `${3 + Math.random() * 4}s`;
+                star.style.animationDelay = `${Math.random() * 4}s`;
+                container.appendChild(star);
+            }
+        }
+
+        /**
+         * TONE.JS AUDIO CHIMES
+         */
+        function ensureSynth() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.03, decay: 0.35, sustain: 0.2, release: 1.1 }
+                }).toDestination();
+                synth.volume.value = -10;
+            }
+        }
+
+        async function playChime(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                ensureSynth();
+                if (!synth) return;
+
+                const now = Tone.now();
+                if (type === 'unlock') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                    synth.triggerAttackRelease(["C6"], "4n", now + 0.16);
+                    synth.triggerAttackRelease(["E6"], "4n", now + 0.32);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E4", "D4"], "8n", now);
+                }
+            } catch (err) {
+                console.warn("Chime playback error:", err);
+            }
+        }
+
+        /**
+         * PASSWORD VALIDATION & BOX OPENING FLOW
+         */
+        function handlePasswordUppercaseInput(input) {
+            if (!input) return;
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const upperValue = input.value.toUpperCase();
+
+            if (input.value !== upperValue) {
+                input.value = upperValue;
+                if (typeof start === 'number' && typeof end === 'number') {
+                    input.setSelectionRange(start, end);
+                }
+            }
+        }
+
+        function handlePasswordSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('password-input');
+            const entered = (input.value || '').trim().toUpperCase();
+
+            if (entered === SECRET_PASSWORD) {
+                triggerBoxOpenCelebration();
+            } else {
+                playChime('wrong');
+                triggerShake(document.getElementById('gift-card'));
+                triggerShake(input);
+            }
+        }
+
+        function triggerBoxOpenCelebration() {
+            isUnlocked = true;
+            const stage = document.getElementById('gift-box-container');
+            const passwordPanel = document.getElementById('password-panel');
+            const unlockedControls = document.getElementById('unlocked-controls');
+
+            // Reset then trigger lid & pop-out picture transition
+            stage.classList.remove('unlocked');
+            void stage.offsetWidth;
+            stage.classList.add('unlocked');
+
+            passwordPanel.classList.add('hidden');
+            unlockedControls.classList.remove('hidden');
+
+            playChime('unlock');
+            launchConfettiAndPaper();
+
+            setTimeout(() => {
+                openFullPageCreasedReveal();
+            }, 620);
+        }
+
+        function openFullPageCreasedReveal() {
+            const overlay = document.getElementById('creased-reveal-overlay');
+            const fullImg = document.getElementById('fullpage-birthday-photo-img');
+            const boxImg = document.getElementById('birthday-photo-img');
+
+            if (fullImg && boxImg) {
+                fullImg.src = boxImg.src;
+            }
+            if (overlay) {
+                overlay.classList.remove('active');
+                void overlay.offsetWidth;
+                overlay.classList.add('active');
+            }
+        }
+
+        function closeFullPageCreasedReveal() {
+            const overlay = document.getElementById('creased-reveal-overlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function replayBoxOpening() {
+            const stage = document.getElementById('gift-box-container');
+            stage.classList.remove('unlocked');
+            void stage.offsetWidth;
+            setTimeout(() => {
+                stage.classList.add('unlocked');
+                playChime('unlock');
+                launchConfettiAndPaper();
+                setTimeout(() => {
+                    openFullPageCreasedReveal();
+                }, 480);
+            }, 140);
+        }
+
+        function lockBoxAgain() {
+            isUnlocked = false;
+            closeFullPageCreasedReveal();
+            const stage = document.getElementById('gift-box-container');
+            const passwordPanel = document.getElementById('password-panel');
+            const unlockedControls = document.getElementById('unlocked-controls');
+            const input = document.getElementById('password-input');
+
+            stage.classList.remove('unlocked');
+            unlockedControls.classList.add('hidden');
+            passwordPanel.classList.remove('hidden');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        /**
+         * PAPER SLIPS & CONFETTI CELEBRATION
+         */
+        function launchConfettiAndPaper() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 85,
+                    spread: 75,
+                    origin: { y: 0.58 },
+                    colors: ['#D94E67', '#F4C2CC', '#D4AF37', '#F7E7AE', '#FFFDFB']
+                });
+
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 45,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0.15, y: 0.6 },
+                        colors: ['#D94E67', '#D4AF37', '#FF8FA3']
+                    });
+                    confetti({
+                        particleCount: 45,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 0.85, y: 0.6 },
+                        colors: ['#D94E67', '#D4AF37', '#F7E7AE']
+                    });
+                }, 260);
+            }
+
+            spawnDriftingPaperSlips(38);
+        }
+
+        function spawnDriftingPaperSlips(count) {
+            const layer = document.getElementById('paper-rain-layer');
+            if (!layer) return;
+
+            if (paperRainTimer) {
+                clearTimeout(paperRainTimer);
+            }
+
+            const paperColors = [
+                'linear-gradient(135deg, #FFFDF9 0%, #FCE7EB 100%)',
+                'linear-gradient(135deg, #F7E7AE 0%, #D4AF37 100%)',
+                'linear-gradient(135deg, #FF9BB0 0%, #D94E67 100%)',
+                'linear-gradient(135deg, #FFF5F7 0%, #F4C2CC 100%)'
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const slip = document.createElement('div');
+                slip.className = 'paper-slip';
+
+                const width = 10 + Math.random() * 12;
+                const height = 14 + Math.random() * 14;
+                const duration = 2.8 + Math.random() * 2.2;
+                const delay = Math.random() * 0.85;
+                const sway = (Math.random() > 0.5 ? 1 : -1) * (24 + Math.random() * 42);
+
+                slip.style.width = `${width}px`;
+                slip.style.height = `${height}px`;
+                slip.style.left = `${Math.random() * 100}%`;
+                slip.style.background = paperColors[i % paperColors.length];
+                slip.style.setProperty('--sway', `${sway}px`);
+                slip.style.animationDuration = `${duration}s`;
+                slip.style.animationDelay = `${delay}s`;
+
+                layer.appendChild(slip);
+            }
+
+            paperRainTimer = setTimeout(() => {
+                layer.innerHTML = '';
+            }, 5600);
+        }
+
+        function triggerShake(el) {
+            if (!el) return;
+            el.classList.remove('animate-shake');
+            void el.offsetWidth;
+            el.classList.add('animate-shake');
+        }
+    </script>
+</body>
+</html>
